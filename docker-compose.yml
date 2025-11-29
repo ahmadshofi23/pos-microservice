@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_HOST=db-auth
+      - DB_USER=root
+      - DB_PASS=
+    depends_on:
+      - db-auth
+
+  product-service:
+    build: ./product-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - db-product
+
+  transaction-service:
+    build: ./transaction-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - db-transaction
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8000:8000"
+    depends_on:
+      - auth-service
+      - product-service
+      - transaction-service
+
+  # Database tiap service
+  db-auth:
+    image: mysql:8
+    environment:
+      - MYSQL_ROOT_PASSWORD=
+      - MYSQL_DATABASE=auth_db
+    ports:
+      - "3307:3306"
+
+  db-product:
+    image: mysql:8
+    environment:
+      - MYSQL_ROOT_PASSWORD=
+      - MYSQL_DATABASE=product_db
+    ports:
+      - "3308:3306"
+
+  db-transaction:
+    image: mysql:8
+    environment:
+      - MYSQL_ROOT_PASSWORD=
+      - MYSQL_DATABASE=transaction_db
+    ports:
+      - "3309:3306"
